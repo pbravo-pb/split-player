@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15130f">
+<title>Separador</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="leitor.css">
+<style>
+  :root {
+    --bg: #15130f; --painel: #1e1b16; --painel2: #26221b; --linha: #3a3429;
+    --texto: #ece4d6; --suave: #a59a87; --acento: #e8a33d; --acento2: #f2c27a;
+    --perigo: #d9634c; --ok: #8fbf6a;
+    --raio: 12px;
+    --fonte: system-ui, -apple-system, "Roboto", "Segoe UI", sans-serif;
+    --mono: ui-monospace, "Roboto Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--texto); font: 15px/1.45 var(--fonte); overscroll-behavior-y: contain; }
+  button, input, label { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .4; }
+  [hidden] { display: none !important; }
+
+  .topo { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: rgba(21,19,15,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--linha); }
+  .topo h1 { margin: 0; font-size: 19px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topo h1 span { color: var(--acento); }
+  .icone { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--linha); background: var(--painel); display: grid; place-items: center; flex: none; }
+  .icone svg { width: 20px; height: 20px; }
+  .voltar { padding: 0 12px 0 8px; height: 40px; border-radius: 10px; border: 1px solid var(--linha); background: var(--painel); display: flex; align-items: center; gap: 4px; flex: none; }
+
+  main { max-width: 820px; margin: 0 auto; padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); }
+  .painel { background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 16px; margin-bottom: 14px; }
+  h2 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--suave); margin: 0 0 10px; font-weight: 600; }
+  p { margin: 0 0 10px; }
+  .suave { color: var(--suave); font-size: 13.5px; }
+  .botao { display: block; width: 100%; padding: 12px; border-radius: 10px; border: 0; background: var(--acento); color: #1a1408; font-weight: 700; text-align: center; }
+  .botao.sec { background: var(--painel2); color: var(--texto); border: 1px solid var(--linha); font-weight: 600; }
+  .aviso { padding: 10px 12px; border-radius: 10px; background: #33291a; border: 1px solid #5a4523; font-size: 13.5px; margin-bottom: 14px; }
+  .aviso.erro { background: #3a2420; border-color: #6b352b; color: #ffd0c6; }
+
+  .musica { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-top: 1px solid var(--linha); cursor: pointer; }
+  .musica:first-child { border-top: 0; }
+  .musica .t { flex: 1; min-width: 0; }
+  .musica b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .musica small { color: var(--suave); font-size: 12.5px; }
+  .musica .marca { font-size: 11.5px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--linha); color: var(--suave); white-space: nowrap; }
+  .musica .marca.local { border-color: #4b5e37; color: var(--ok); }
+  .musica.indisponivel { opacity: .45; cursor: default; }
+  .remover { width: 36px; height: 36px; border-radius: 8px; border: 0; background: none; color: var(--suave); font-size: 18px; flex: none; }
+  .barra { height: 4px; background: var(--linha); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .barra i { display: block; height: 100%; background: var(--acento); width: 0; transition: width .3s; }
+  .vazio { color: var(--suave); padding: 8px 2px; }
+  .rodape { color: var(--suave); font-size: 12.5px; text-align: center; margin-top: 6px; }
+
+  label.campo { display: block; margin-bottom: 12px; }
+  label.campo span { display: block; font-size: 13px; color: var(--suave); margin-bottom: 4px; }
+  label.campo input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--linha); background: var(--painel2); font-family: var(--mono); font-size: 14px; }
+  .copiar { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px; }
+  .copiar code { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 8px; background: var(--painel2); border: 1px solid var(--linha); font-family: var(--mono); font-size: 13px; word-break: break-all; }
+  .copiar button { padding: 0 14px; border-radius: 8px; border: 1px solid var(--linha); background: var(--painel); }
+  .linha-botoes { display: flex; gap: 10px; flex-wrap: wrap; }
+  .linha-botoes .botao { flex: 1; min-width: 140px; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <button class="voltar" id="voltar" hidden aria-label="Voltar às músicas">
+    <svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Músicas
+  </button>
+  <h1 id="tituloTopo">Separador <span>Leitor</span></h1>
+  <button class="icone" id="btnAtualizar" aria-label="Atualizar a lista">
+    <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <button class="icone" id="btnDefinicoes" aria-label="Definições">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+</header>
+
+<main>
+  <div id="mensagem" class="aviso" hidden></div>
+
+  <!-- ============ lista de músicas ============ -->
+  <section id="vLista">
+    <div class="painel" id="cartaoEntrar" hidden>
+      <p>Entra com a tua conta Microsoft para ver as músicas que separaste no Mac.</p>
+      <button class="botao" id="btnEntrar">Entrar com a conta Microsoft</button>
+    </div>
+    <div class="painel">
+      <h2>As minhas músicas</h2>
+      <div id="lista"><div class="vazio">A carregar…</div></div>
+    </div>
+    <div class="painel">
+      <h2>Outros ficheiros</h2>
+      <p class="suave">Abre as faixas FLAC de uma música diretamente (por exemplo, da app OneDrive ou de Transferências). Escolhe todas as faixas da música e, se puderes, o <code>info.json</code>.</p>
+      <label class="botao sec" for="ficheirosLocais">Abrir ficheiros do telemóvel</label>
+      <input type="file" id="ficheirosLocais" multiple hidden>
+    </div>
+    <p class="rodape" id="espaco"></p>
+  </section>
+
+  <!-- ============ leitor ============ -->
+  <section id="vLeitor" hidden>
+    <div class="painel" id="leitor"></div>
+  </section>
+
+  <!-- ============ definições ============ -->
+  <section id="vDefinicoes" hidden>
+    <div class="painel">
+      <h2>Ligação ao OneDrive</h2>
+      <p class="suave">Estes valores vêm do registo da app no portal Microsoft Entra (ver o LEIA-ME).</p>
+      <label class="campo"><span>Application (client) ID</span>
+        <input id="campoCliente" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000"></label>
+      <label class="campo"><span>Pasta no OneDrive</span>
+        <input id="campoPasta" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Separador"></label>
+      <span class="suave">Redirect URI (para registar na Microsoft, tipo “Single-page application”):</span>
+      <div class="copiar"><code id="redirecionamento"></code><button id="copiarRedir">Copiar</button></div>
+      <div class="linha-botoes">
+        <button class="botao" id="guardarDef">Guardar</button>
+        <button class="botao sec" id="sair">Terminar sessão</button>
+      </div>
+    </div>
+    <div class="painel">
+      <h2>Espaço no telemóvel</h2>
+      <p class="suave" id="espacoDef"></p>
+      <button class="botao sec" id="apagarTudo">Apagar todas as músicas guardadas no telemóvel</button>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="leitor.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = s => { s = Math.max(0, s || 0); return Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0"); };
+const mb = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + " MB";
+const NOMES = { guitar: "Guitarra", vocals: "Voz", drums: "Bateria", bass: "Baixo", piano: "Piano", other: "Outros", resto: "Acompanhamento" };
+const ler = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+/* ---------- configuração ---------- */
+const BASE = window.SEPARADOR_CONFIG || {};
+const cfg = { clientId: ler("clientId", "") || BASE.clientId || "", pasta: ler("pasta", "") || BASE.pasta || "Separador" };
+if (new URLSearchParams(location.search).has("teste")) sessionStorage.setItem("teste", "1");
+const TESTE = sessionStorage.getItem("teste") === "1";   // só para testes com um OneDrive simulado
+const GRAPH = TESTE ? location.origin + "/graph/v1.0" : "https://graph.microsoft.com/v1.0";
+const AUTORIDADE = "https://login.microsoftonline.com/consumers/oauth2/v2.0";
+const ESCOPOS = "Files.Read offline_access";
+const CACHE_FAIXAS = "separador-faixas";
+const redirectUri = () => location.origin + location.pathname.replace(/index\.html$/, "");
+
+/* ---------- estado ---------- */
+let biblioteca = ler("biblioteca", []);     // músicas no OneDrive (última lista conhecida)
+let locais = ler("locais", {});             // músicas guardadas no telemóvel: id -> metadados
+let sessao = ler("sessao", null);
+const aDescarregar = {};                    // id -> fração descarregada
+let musicaAberta = null;
+let semRede = false;                        // o último pedido ao OneDrive falhou por falta de rede
+
+function mensagem(txt, erro) {
+  const el = $("#mensagem");
+  el.hidden = !txt; el.textContent = txt || ""; el.classList.toggle("erro", !!erro);
+}
+
+/* ================= sessão Microsoft (OAuth com PKCE, sem servidor) ================= */
+class SemSessao extends Error {}
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+async function entrar() {
+  if (!cfg.clientId) return mostrar("definicoes");
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
+  gravar("pkce", { verifier, state });
+  const p = new URLSearchParams({
+    client_id: cfg.clientId, response_type: "code", redirect_uri: redirectUri(), response_mode: "query",
+    scope: ESCOPOS, state, code_challenge: challenge, code_challenge_method: "S256",
+  });
+  location.assign(AUTORIDADE + "/authorize?" + p);
+}
+
+async function voltaDoLogin() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has("code") && !q.has("error")) return;
+  history.replaceState(null, "", redirectUri());
+  if (q.has("error")) throw new Error("A Microsoft recusou o início de sessão: " + (q.get("error_description") || q.get("error")));
+  const pkce = ler("pkce", null);
+  localStorage.removeItem("pkce");
+  if (!pkce || pkce.state !== q.get("state")) throw new Error("O início de sessão não correu bem. Tenta outra vez.");
+  await pedirToken({ grant_type: "authorization_code", code: q.get("code"), code_verifier: pkce.verifier, redirect_uri: redirectUri() });
+}
+
+async function pedirToken(campos) {
+  const r = await fetch(AUTORIDADE + "/token", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: cfg.clientId, scope: ESCOPOS, ...campos }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.error || "Erro " + r.status);
+  sessao = { acesso: j.access_token, expira: Date.now() + (j.expires_in - 120) * 1000, renovar: j.refresh_token || sessao?.renovar };
+  gravar("sessao", sessao);
+}
+
+async function token() {
+  if (TESTE) return "teste";
+  if (sessao?.acesso && Date.now() < sessao.expira) return sessao.acesso;
+  if (sessao?.renovar && navigator.onLine) {
+    try { await pedirToken({ grant_type: "refresh_token", refresh_token: sessao.renovar }); return sessao.acesso; } catch {}
+  }
+  sessao = null; localStorage.removeItem("sessao");
+  return null;
+}
+const temSessao = () => TESTE || !!sessao;
+
+/* ================= OneDrive (Microsoft Graph) ================= */
+async function graph(url) {
+  const tok = await token();
+  if (!tok) throw new SemSessao();
+  const r = await fetch(url.startsWith("http") ? url : GRAPH + url, { headers: { Authorization: "Bearer " + tok } });
+  if (r.status === 401) { sessao = null; localStorage.removeItem("sessao"); throw new SemSessao(); }
+  if (r.status === 404) { const e = new Error("não encontrado"); e.codigo = 404; throw e; }
+  if (!r.ok) throw new Error("O OneDrive respondeu com erro " + r.status);
+  return r.json();
+}
+async function listar(url) {
+  const out = [];
+  while (url) { const j = await graph(url); out.push(...j.value); url = j["@odata.nextLink"]; }
+  return out;
+}
+async function descarregarItem(item) {
+  const direto = item["@microsoft.graph.downloadUrl"];
+  const r = direto ? await fetch(direto)
+    : await fetch(`${GRAPH}/me/drive/items/${item.id}/content`, { headers: { Authorization: "Bearer " + await token() } });
+  if (!r.ok) throw new Error("Falhou o download de " + item.name + " (" + r.status + ")");
+  return r;
+}
+async function emParalelo(itens, n, fn) {
+  const out = new Array(itens.length); let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, itens.length) }, async () => {
+    while (i < itens.length) { const k = i++; out[k] = await fn(itens[k]); }
+  }));
+  return out;
+}
+
+async function atualizarBiblioteca() {
+  const caminho = cfg.pasta.split("/").filter(Boolean).map(encodeURIComponent).join("/");
+  let pastas;
+  try { pastas = (await listar(`/me/drive/root:/${caminho}:/children?$top=200`)).filter(i => i.folder); }
+  catch (e) {
+    if (e.codigo === 404) throw new Error(`Não encontrei a pasta “${cfg.pasta}” no OneDrive. Confirma o nome nas definições e se o Mac já sincronizou.`);
+    throw e;
+  }
+  const antigo = Object.fromEntries(biblioteca.map(m => [m.id, m]));
+  const nova = await emParalelo(pastas, 6, async p => {
+    const marca = p.cTag || p.eTag || p.lastModifiedDateTime;
+    if (antigo[p.id] && antigo[p.id].marca === marca && antigo[p.id].completa) return antigo[p.id];
+    const filhos = await listar(`/me/drive/items/${p.id}/children`);
+    const info = filhos.find(f => f.name === "info.json");
+    if (!info) return null;
+    const meta = await (await descarregarItem(info)).json();
+    const tam = Object.fromEntries(filhos.map(f => [f.name, f.size || 0]));
+    const completa = meta.faixas.every(f => tam[f.id + ".flac"] > 0);
+    return { id: p.id, pasta: p.name, marca, completa, titulo: meta.titulo, faixas: meta.faixas,
+             duracao: meta.duracao, criado: meta.criado || p.createdDateTime,
+             tamanho: meta.faixas.reduce((s, f) => s + (tam[f.id + ".flac"] || 0), 0) };
+  });
+  biblioteca = nova.filter(Boolean).sort((a, b) => String(b.criado).localeCompare(String(a.criado)));
+  gravar("biblioteca", biblioteca);
+}
+
+/* ================= músicas guardadas no telemóvel ================= */
+const chaveFaixa = (mid, fid) => new URL(`faixas/${encodeURIComponent(mid)}/${fid}.flac`, location.href).href;
+
+async function guardarNoTelemovel(m) {
+  aDescarregar[m.id] = 0; desenharLista();
+  try {
+    navigator.storage?.persist?.();
+    const filhos = await listar(`/me/drive/items/${m.id}/children`);
+    const cache = await caches.open(CACHE_FAIXAS);
+    const total = m.tamanho || 1; let feito = 0;
+    for (const f of m.faixas) {
+      const item = filhos.find(x => x.name === f.id + ".flac");
+      if (!item) throw new Error(`Falta a faixa “${f.nome}” no OneDrive (ainda a sincronizar?).`);
+      const r = await descarregarItem(item);
+      const leitor = r.body.getReader(), partes = [];
+      for (;;) {
+        const { done, value } = await leitor.read();
+        if (done) break;
+        partes.push(value); feito += value.length;
+        aDescarregar[m.id] = Math.min(1, feito / total); atualizarBarra(m.id);
+      }
+      await cache.put(chaveFaixa(m.id, f.id), new Response(new Blob(partes, { type: "audio/flac" })));
+    }
+    locais[m.id] = { id: m.id, titulo: m.titulo, faixas: m.faixas, duracao: m.duracao, criado: m.criado, tamanho: m.tamanho, marca: m.marca };
+    gravar("locais", locais);
+  } finally {
+    delete aDescarregar[m.id];
+  }
+}
+
+async function removerDoTelemovel(id) {
+  const m = locais[id]; if (!m) return;
+  const cache = await caches.open(CACHE_FAIXAS);
+  await Promise.all(m.faixas.map(f => cache.delete(chaveFaixa(id, f.id))));
+  delete locais[id]; gravar("locais", locais);
+}
+
+async function mostrarEspaco() {
+  const n = Object.keys(locais).length;
+  const usado = Object.values(locais).reduce((s, m) => s + (m.tamanho || 0), 0);
+  let txt = n ? `${n} ${n === 1 ? "música guardada" : "músicas guardadas"} no telemóvel (${mb(usado)}).` : "Nenhuma música guardada no telemóvel.";
+  try { const e = await navigator.storage.estimate(); txt += ` Espaço disponível para a app: ${(e.quota / 1073741824).toFixed(1)} GB.`; } catch {}
+  $("#espaco").textContent = $("#espacoDef").textContent = txt;
+}
+
+/* ================= lista ================= */
+function desenharLista() {
+  const porId = {};
+  biblioteca.forEach(m => porId[m.id] = { ...m, nuvem: true });
+  Object.values(locais).forEach(m => porId[m.id] = { ...(porId[m.id] || m), local: true });
+  const todas = Object.values(porId).sort((a, b) => String(b.criado).localeCompare(String(a.criado)));
+  const online = navigator.onLine && !semRede && temSessao();
+  $("#lista").innerHTML = todas.map(m => {
+    const descarregando = m.id in aDescarregar;
+    const disponivel = m.local || (online && m.completa !== false);
+    const marca = m.local ? `<span class="marca local">no telemóvel</span>`
+      : m.completa === false ? `<span class="marca">a sincronizar</span>` : `<span class="marca">OneDrive</span>`;
+    return `<div class="musica ${disponivel ? "" : "indisponivel"}" data-id="${esc(m.id)}">
+      <div class="t"><b>${esc(m.titulo)}</b>
+        <small>${m.faixas.map(f => esc(f.nome)).join(" · ")} · ${fmt(m.duracao)}${m.tamanho ? " · " + mb(m.tamanho) : ""}</small>
+        ${descarregando ? `<div class="barra" data-barra="${esc(m.id)}"><i style="width:${Math.round(aDescarregar[m.id] * 100)}%"></i></div>` : ""}
+      </div>
+      ${descarregando ? "" : marca}
+      ${m.local ? `<button class="remover" data-remover="${esc(m.id)}" aria-label="Remover do telemóvel" title="Remover do telemóvel">🗑</button>` : ""}
+    </div>`;
+  }).join("") || `<div class="vazio">${temSessao() ? "Ainda não há músicas na pasta do OneDrive." : "Entra na tua conta para ver as músicas."}</div>`;
+  $("#cartaoEntrar").hidden = temSessao() || !navigator.onLine;
+  mostrarEspaco();
+}
+function atualizarBarra(id) {
+  const i = document.querySelector(`[data-barra="${CSS.escape(id)}"] i`);
+  if (i) i.style.width = Math.round(aDescarregar[id] * 100) + "%";
+}
+
+async function atualizar(silencioso) {
+  if (!navigator.onLine) { desenharLista(); if (!silencioso) mensagem("Sem internet: só aparecem as músicas guardadas no telemóvel."); return; }
+  if (!temSessao()) { desenharLista(); return; }
+  $("#btnAtualizar").disabled = true;
+  try { await atualizarBiblioteca(); semRede = false; mensagem(""); }
+  catch (e) {
+    if (e instanceof SemSessao) mensagem("A sessão terminou. Entra outra vez com a conta Microsoft.");
+    else if (e instanceof TypeError) { semRede = true; mensagem("Sem ligação ao OneDrive: só aparecem disponíveis as músicas guardadas no telemóvel."); }
+    else mensagem(e.message, true);
+  }
+  $("#btnAtualizar").disabled = false;
+  desenharLista();
+}
+
+$("#lista").addEventListener("click", async e => {
+  const rem = e.target.closest("[data-remover]");
+  if (rem) {
+    e.stopPropagation();
+    if (!confirm("Remover esta música do telemóvel? Continua no OneDrive.")) return;
+    await removerDoTelemovel(rem.dataset.remover); return desenharLista();
+  }
+  const item = e.target.closest("[data-id]");
+  if (!item || item.classList.contains("indisponivel") || item.dataset.id in aDescarregar) return;
+  const id = item.dataset.id;
+  try {
+    if (!locais[id]) {
+      const m = biblioteca.find(x => x.id === id);
+      await guardarNoTelemovel(m);
+      desenharLista();
+    }
+    abrirMusica(locais[id], async f => (await (await caches.open(CACHE_FAIXAS)).match(chaveFaixa(id, f.id))).arrayBuffer());
+  } catch (err) {
+    if (err instanceof TypeError) { semRede = true; desenharLista(); return mensagem("Sem ligação ao OneDrive. Tenta outra vez quando tiveres internet.", true); }
+    desenharLista();
+    mensagem(err instanceof SemSessao ? "A sessão terminou. Entra outra vez com a conta Microsoft." : err.message, !(err instanceof SemSessao));
+  }
+});
+
+/* ficheiros abertos à mão */
+$("#ficheirosLocais").addEventListener("change", async e => {
+  const fs = [...e.target.files]; e.target.value = "";
+  if (!fs.length) return;
+  const info = fs.find(f => f.name.toLowerCase().endsWith(".json"));
+  const audio = {}; fs.filter(f => f !== info).forEach(f => audio[f.name.replace(/\.[^.]+$/, "")] = f);
+  let meta = null;
+  try { if (info) meta = JSON.parse(await info.text()); } catch {}
+  const faixas = meta?.faixas?.length ? meta.faixas.filter(f => audio[f.id])
+    : Object.keys(audio).map(id => ({ id, nome: NOMES[id] || id }));
+  if (!faixas.length) return mensagem("Não encontrei faixas de áudio nos ficheiros escolhidos.", true);
+  abrirMusica({ id: "local", titulo: meta?.titulo || "Ficheiros do telemóvel", faixas }, f => audio[f.id].arrayBuffer());
+});
+
+/* ================= navegação ================= */
+let bloqueioEcra = null;
+function mostrar(vista) {
+  $("#vLista").hidden = vista !== "lista";
+  $("#vLeitor").hidden = vista !== "leitor";
+  $("#vDefinicoes").hidden = vista !== "definicoes";
+  $("#voltar").hidden = vista === "lista";
+  $("#btnAtualizar").hidden = vista !== "lista";
+  $("#btnDefinicoes").hidden = vista !== "lista";
+  $("#tituloTopo").innerHTML = vista === "definicoes" ? "Definições" : vista === "leitor" ? "" : 'Separador <span>Leitor</span>';
+  if (vista !== "leitor") { Leitor.fechar(); musicaAberta = null; bloqueioEcra?.release?.(); bloqueioEcra = null; }
+  if (vista === "definicoes") {
+    $("#campoCliente").value = cfg.clientId; $("#campoPasta").value = cfg.pasta;
+    $("#redirecionamento").textContent = redirectUri(); mostrarEspaco();
+  }
+  if (vista !== "lista" && history.state?.vista !== vista) history.pushState({ vista }, "");
+  scrollTo(0, 0);
+}
+addEventListener("popstate", () => mostrar(history.state?.vista || "lista"));
+$("#voltar").onclick = () => history.state?.vista ? history.back() : mostrar("lista");
+
+async function abrirMusica(m, carregar) {
+  mensagem("");
+  musicaAberta = m.id;
+  mostrar("leitor");
+  try {
+    await Leitor.abrir($("#leitor"), m, carregar);
+    try { bloqueioEcra = await navigator.wakeLock?.request("screen"); } catch {}  // ecrã sempre ligado a treinar
+  } catch (e) {
+    $("#leitor").innerHTML = `<div class="carregar">Não consegui abrir esta música: ${esc(e.message)}</div>`;
+  }
+}
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState === "visible" && musicaAberta && (!bloqueioEcra || bloqueioEcra.released)) {
+    try { bloqueioEcra = await navigator.wakeLock?.request("screen"); } catch {}
+  }
+});
+
+/* ================= definições ================= */
+$("#btnDefinicoes").onclick = () => mostrar("definicoes");
+$("#btnAtualizar").onclick = () => atualizar();
+$("#btnEntrar").onclick = entrar;
+$("#copiarRedir").onclick = async () => { try { await navigator.clipboard.writeText(redirectUri()); $("#copiarRedir").textContent = "Copiado"; } catch {} };
+$("#guardarDef").onclick = () => {
+  const id = $("#campoCliente").value.trim(), pasta = $("#campoPasta").value.trim().replace(/^\/+|\/+$/g, "") || "Separador";
+  const mudou = id !== cfg.clientId || pasta !== cfg.pasta;
+  cfg.clientId = id; cfg.pasta = pasta;
+  gravar("clientId", id === BASE.clientId ? "" : id); gravar("pasta", pasta === BASE.pasta ? "" : pasta);
+  if (mudou) { biblioteca = []; gravar("biblioteca", []); }
+  history.back();
+  if (!temSessao() && cfg.clientId) entrar(); else atualizar();
+};
+$("#sair").onclick = () => {
+  sessao = null; localStorage.removeItem("sessao"); biblioteca = []; gravar("biblioteca", []);
+  mensagem("Sessão terminada. As músicas guardadas no telemóvel continuam disponíveis."); history.back(); desenharLista();
+};
+$("#apagarTudo").onclick = async () => {
+  if (!confirm("Apagar todas as músicas guardadas no telemóvel? Continuam no OneDrive.")) return;
+  await caches.delete(CACHE_FAIXAS); locais = {}; gravar("locais", locais); mostrarEspaco(); desenharLista();
+};
+addEventListener("online", () => atualizar(true));
+addEventListener("offline", () => { desenharLista(); mensagem("Sem internet: só aparecem as músicas guardadas no telemóvel."); });
+
+/* ================= arranque ================= */
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+(async () => {
+  desenharLista();
+  try { await voltaDoLogin(); } catch (e) { mensagem(e.message, true); }
+  if (!cfg.clientId && !TESTE) {
+    mensagem("Primeiro passo: cola o Application (client) ID nas definições (⚙).");
+  }
+  atualizar(true);
+})();
+</script>
+</body>
+</html>
